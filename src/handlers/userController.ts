@@ -182,6 +182,7 @@ export const login = async (req: Request, res: Response) => {
         .status(401)
         .json({ error: "Acceso inválido, revise el email y contraseña" });
     }
+  
     const plainUser = user.get({ plain: true });
 
     const payload = {

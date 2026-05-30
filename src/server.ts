@@ -18,17 +18,23 @@ import fs from "node:fs";
 export const connectDB = async () => {
   try {
     await db.authenticate();
-    db.sync();
-    // console.log(
-    //   colors.bgGreen("Conexión establecida a la base de datos")
-    // );
+    const modelCount = Object.keys(db.models).length;
+    console.log(colors.blue(`Autenticación OK. Modelos: ${modelCount}. Sincronizando tablas...`));
+    // Con SYNC_FORCE=true en .env se recrean todas las tablas (solo usar una vez si no existen)
+    const forceSync = process.env.SYNC_FORCE === "true";
+    if (forceSync) {
+      console.log(colors.yellow("SYNC_FORCE=true: recreando tablas..."));
+    }
+    await db.sync({ force: forceSync, alter: false });
+    console.log(
+      colors.bgGreen(" Base de datos conectada. Tablas sincronizadas. ")
+    );
   } catch (error) {
-    console.log(error);
-    console.log(colors.bgRed("Hubo un error al conectarse a la base de datos"));
+    console.error(colors.bgRed(" Error al conectar/sincronizar base de datos "));
+    console.error(error);
+    throw error; // Para que quien llame a connectDB() sepa que falló
   }
 };
-
-connectDB();
 
 const server = express();
 
